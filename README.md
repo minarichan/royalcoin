@@ -58,5 +58,24 @@ forge script script/DeployAirdrop.s.sol --rpc-url $SEPOLIA_RPC_URL --account dep
 ```bash
 cast send <airdrop> "claim(address,uint256,bytes32[])" <account> <amount> "[<proof>]" --rpc-url $SEPOLIA_RPC_URL --account deployer
 ```
+
+## Uniswap v3 Liquidity (Sepolia)
+XVII is tradeable on Sepolia through a Uniswap v3 pool paired with WETH.
+
+- Pool (XVII/WETH, 1% fee): [0xa5F14b0BD2f3F2EAc1D53B15A06B264Ce3d248D7](https://sepolia.etherscan.io/address/0xa5F14b0BD2f3F2EAc1D53B15A06B264Ce3d248D7)
+- Initial liquidity: 1,000,000 XVII + 0.02 WETH, full range (position NFT #235100)
+- Starting price: 1 XVII = 0.00000002 WETH
+
+### How it was set up
+Everything was done with `cast` against the official Uniswap v3 Sepolia contracts, without a UI:
+1. Wrap ETH into WETH (`deposit()`), since pools only hold ERC-20 tokens.
+2. Approve exact amounts (not unlimited) for the NonfungiblePositionManager.
+3. `createAndInitializePoolIfNecessary`: tokens are sorted by address (XVII = `token0`), and the price is set as `sqrtPriceX96 = sqrt(token1/token0) * 2^96`.
+4. `mint` a full-range position (ticks ±887200, multiples of the tick spacing of 200).
+5. Test swap via SwapRouter02 `exactInputSingle`: 0.002 WETH returned ~90,082 XVII, matching the constant-product formula `x * y = k` after the 1% fee.
+
+### Lesson learned
+The first pool (0.3% tier) was initialized with a typo in `sqrtPriceX96`, which made the price 100x too high. Since a pool's initial price can only be set once, a new pool was created on the 1% tier. On mainnet, a mispriced pool would be arbitraged by bots right away.
+
 ## License
 MIT
