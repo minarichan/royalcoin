@@ -20,4 +20,5 @@ docs/
 !.env.example
 
 # Node modules
-merkle/node_modules/*.recovery.lock
+merkle/node_modules/
+*.recovery.lock
