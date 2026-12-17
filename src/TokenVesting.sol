@@ -46,6 +46,7 @@ contract TokenVesting {
     function release() external {
         if (msg.sender != beneficiary) revert NotBeneficiary();
         uint256 amount = releasable();
+        // slither-disable-next-line incorrect-equality
         if (amount == 0) revert NothingToRelease();
         released += amount;
         emit Released(amount);
