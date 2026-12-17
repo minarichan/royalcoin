@@ -77,5 +77,15 @@ Everything was done with `cast` against the official Uniswap v3 Sepolia contract
 ### Lesson learned
 The first pool (0.3% tier) was initialized with a typo in `sqrtPriceX96`, which made the price 100x too high. Since a pool's initial price can only be set once, a new pool was created on the 1% tier. On mainnet, a mispriced pool would be arbitraged by bots right away.
 
+## Token Vesting
+
+`TokenVesting` releases tokens to a beneficiary on a cliff + linear schedule. Nothing is claimable before the cliff; after it, tokens unlock linearly until the end of the duration.
+
+- Contract (verified): [0x036248EDCA2525E06B628857221516aB57c903B2](https://sepolia.etherscan.io/address/0x036248EDCA2525E06B628857221516aB57c903B2#code)
+- Demo schedule: 10,000 XVII, 10-minute cliff, 1-hour duration
+- `release()` before the cliff reverts with `NothingToRelease`
+- [Release of 5,000 XVII at 50%](https://sepolia.etherscan.io/tx/0x2b408960986af93e836d50326639f7054fb737d40de29c7058b5299aff667ec1)
+- 9 Foundry tests, 100% coverage
+
 ## License
 MIT
