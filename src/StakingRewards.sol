@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
@@ -41,7 +41,7 @@ contract StakingRewards is Ownable, ReentrancyGuard {
         token = _token;
         duration = _duration;
     }
-    
+
     modifier updateReward(address account) {
         rewardPerTokenStored = rewardPerToken();
         updatedAt = lastTimeRewardApplicable();
@@ -89,6 +89,7 @@ contract StakingRewards is Ownable, ReentrancyGuard {
 
     function getReward() external nonReentrant updateReward(msg.sender) {
         uint256 reward = rewards[msg.sender];
+        // slither-disable-next-line incorrect-equality
         if (reward == 0) revert ZeroAmount();
         rewards[msg.sender] = 0;
         emit RewardPaid(msg.sender, reward);
@@ -112,6 +113,7 @@ contract StakingRewards is Ownable, ReentrancyGuard {
             uint256 remaining = (finishAt - block.timestamp) * rewardRate;
             rewardRate = (amount + remaining) / duration;
         }
+        // slither-disable-next-line incorrect-equality
         if (rewardRate == 0) revert ZeroRewardRate();
 
         finishAt = block.timestamp + duration;
